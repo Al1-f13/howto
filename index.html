@@ -80,6 +80,7 @@
     .game.rooftop  { --glow: rgba(240,90,130,.55); }
     .game.soccer   { --glow: rgba(60,200,110,.5); }
     .game.hwunity  { --glow: rgba(255,200,80,.55); }
+    .game.cloud { --glow: rgba(110,190,255,.55); }
 
     .art { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #0d0f16; }
     .art svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; transition: transform .8s cubic-bezier(.2,.8,.2,1); }
@@ -124,6 +125,95 @@
   </header>
 
   <main>
+    <a class="game cloud" href="games/cloud-sprint/" aria-label="Play Cloud Sprint">
+      <div class="art" aria-hidden="true">
+        <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="cs-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f7fe8"/><stop offset=".45" stop-color="#7cc0ff"/><stop offset=".75" stop-color="#d6ecff"/><stop offset="1" stop-color="#9fcfff"/></linearGradient>
+            <radialGradient id="cs-sun" cx=".5" cy=".39" r=".45"><stop offset="0" stop-color="#fffbe8" stop-opacity=".95"/><stop offset="1" stop-color="#fffbe8" stop-opacity="0"/></radialGradient>
+            <linearGradient id="cs-lane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e4f1ff"/><stop offset=".6" stop-color="#ffffff"/><stop offset="1" stop-color="#d9e8fb"/></linearGradient>
+            <linearGradient id="cs-drop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ac6ff"/><stop offset="1" stop-color="#3f86e6"/></linearGradient>
+            <radialGradient id="cs-storm" cx=".45" cy=".35" r=".75"><stop offset="0" stop-color="#4a4f72"/><stop offset=".7" stop-color="#2a2d45"/><stop offset="1" stop-color="#1b1d2e"/></radialGradient>
+            <radialGradient id="cs-aura" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#7a5cff" stop-opacity=".45"/><stop offset="1" stop-color="#7a5cff" stop-opacity="0"/></radialGradient>
+            <radialGradient id="cs-eye" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe27a" stop-opacity=".9"/><stop offset="1" stop-color="#ffb938" stop-opacity="0"/></radialGradient>
+            <radialGradient id="cs-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffb938" stop-opacity=".75"/><stop offset="1" stop-color="#ffb938" stop-opacity="0"/></radialGradient>
+            <linearGradient id="cs-block" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd36b"/><stop offset="1" stop-color="#f08a12"/></linearGradient>
+          </defs>
+          <rect width="640" height="360" fill="url(#cs-sky)"/>
+          <rect width="640" height="360" fill="url(#cs-sun)"/>
+          <g fill="#fff">
+            <circle class="twinkle" cx="80" cy="54" r="2"/><circle class="twinkle" style="animation-delay:.9s" cx="190" cy="30" r="1.6"/>
+            <circle class="twinkle" style="animation-delay:1.7s" cx="590" cy="150" r="1.8"/><circle class="twinkle" style="animation-delay:2.3s" cx="120" cy="120" r="1.5"/>
+          </g>
+          <g fill="#fff" opacity=".75">
+            <ellipse cx="130" cy="162" rx="70" ry="12"/><ellipse cx="90" cy="156" rx="34" ry="12"/>
+            <ellipse cx="520" cy="166" rx="80" ry="12"/><ellipse cx="560" cy="158" rx="36" ry="12"/>
+          </g>
+          <g stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-linecap="round">
+            <path d="M40 214 H110 M24 250 H70 M560 226 H620 M590 262 H630"/>
+          </g>
+          <path d="M274.5 165 L365.5 165 L720 384 L-80 384 Z" fill="#9db6e6" opacity=".55"/>
+          <path d="M274.5 165 L365.5 165 L720 360 L-80 360 Z" fill="url(#cs-lane)"/>
+          <g fill="#fff">
+            <circle cx="-44" cy="340" r="30"/><circle cx="29" cy="300" r="24"/><circle cx="102" cy="260" r="18"/><circle cx="166" cy="225" r="13"/><circle cx="220" cy="195" r="9"/><circle cx="256" cy="175" r="6"/>
+            <circle cx="684" cy="340" r="30"/><circle cx="611" cy="300" r="24"/><circle cx="538" cy="260" r="18"/><circle cx="475" cy="225" r="13"/><circle cx="420" cy="195" r="9"/><circle cx="384" cy="175" r="6"/>
+          </g>
+          <g stroke="#a9cdf3" stroke-opacity=".75" stroke-width="2" fill="none">
+            <path d="M80 360 L292.7 165 M240 360 L310.9 165 M400 360 L329.1 165 M560 360 L347.3 165"/>
+          </g>
+          <g fill="#fff" opacity=".6">
+            <ellipse cx="160" cy="340" rx="40" ry="4"/><ellipse cx="480" cy="332" rx="36" ry="4"/><ellipse cx="250" cy="236" rx="18" ry="2.5"/>
+          </g>
+          <path d="M352.7 230 L418.2 230 L467.3 275 L369.1 275 Z" fill="url(#cs-drop)"/>
+          <ellipse cx="412" cy="262" rx="22" ry="4" fill="#fff" opacity=".45"/>
+          <g fill="#e6f1ff">
+            <circle cx="357" cy="229" r="5"/><circle cx="369" cy="228" r="5.5"/><circle cx="381" cy="229" r="5"/><circle cx="393" cy="228" r="5.5"/><circle cx="405" cy="229" r="5"/><circle cx="416" cy="230" r="4.5"/>
+          </g>
+          <g fill="#fff">
+            <circle cx="375" cy="278" r="8"/><circle cx="391" cy="277" r="8.5"/><circle cx="407" cy="278" r="8"/><circle cx="423" cy="277" r="8.5"/><circle cx="439" cy="278" r="8"/><circle cx="455" cy="277" r="8.5"/><circle cx="466" cy="279" r="7"/>
+          </g>
+          <ellipse cx="408" cy="198" rx="22" ry="7" fill="url(#cs-glow)"/>
+          <rect x="397" y="193" width="22" height="8" rx="1.5" fill="url(#cs-block)"/>
+          <ellipse cx="320" cy="290" rx="64" ry="24" fill="url(#cs-glow)"/>
+          <path d="M291 270 L349 270 L353 277 L287 277 Z" fill="#ffe7a3"/>
+          <rect x="287" y="277" width="66" height="24" rx="2" fill="url(#cs-block)"/>
+          <path d="M294 283 H346 M294 292 H346" stroke="#fff3cc" stroke-opacity=".6" stroke-width="2"/>
+          <ellipse cx="320" cy="311" rx="28" ry="5" fill="#5a78b0" opacity=".35"/>
+          <g class="ball-bob">
+            <path d="M324 209 C310 203 300 216 286 209 C276 204 268 213 254 206" stroke="#ff5a6e" stroke-width="5" stroke-linecap="round" fill="none"/>
+            <path d="M262 209 L250 204 L254 213 Z" fill="#ff5a6e"/>
+            <g stroke="#1d2340" stroke-linecap="round" stroke-linejoin="round" fill="none">
+              <path d="M326 211 L316 238" stroke-width="10"/>
+              <path d="M324 216 L341 223 L350 212" stroke-width="6"/>
+              <path d="M321 216 L307 225 L299 233" stroke-width="6"/>
+              <path d="M316 238 L334 245 L330 261" stroke-width="7"/>
+              <path d="M316 238 L301 249 L289 241" stroke-width="7"/>
+            </g>
+            <circle cx="331" cy="200" r="10" fill="#1d2340"/>
+          </g>
+          <ellipse cx="445" cy="78" rx="140" ry="80" fill="url(#cs-aura)"/>
+          <g class="ball-bob" style="animation-duration:4.2s">
+            <g fill="url(#cs-storm)">
+              <circle cx="380" cy="80" r="34"/><circle cx="420" cy="56" r="44"/><circle cx="472" cy="54" r="40"/><circle cx="512" cy="78" r="32"/>
+              <circle cx="446" cy="92" r="40"/><circle cx="400" cy="98" r="26"/><circle cx="492" cy="100" r="28"/>
+            </g>
+            <ellipse cx="430" cy="78" rx="22" ry="14" fill="url(#cs-eye)"/>
+            <ellipse cx="481" cy="78" rx="22" ry="14" fill="url(#cs-eye)"/>
+            <path d="M418 70 L441 77 L437 85 L420 80 Z" fill="#fff6c2"/>
+            <path d="M493 70 L470 77 L474 85 L491 80 Z" fill="#fff6c2"/>
+            <path d="M428 103 L438 98 L448 104 L458 98 L468 104 L478 99" stroke="#ffd34d" stroke-opacity=".7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <path class="twinkle" style="animation-duration:1.4s" d="M462 116 L444 150 L458 150 L438 192 L478 140 L463 140 L478 116 Z" fill="#fff6c2" stroke="#ffb938" stroke-width="2" stroke-linejoin="round"/>
+          </g>
+        </svg>
+      </div>
+      <div class="body">
+        <h2>Cloud Sprint</h2>
+        <p>Run across the clouds in five lanes. Jump, roll and dodge when the clouds run out, and survive a random boss every 2,000 points.</p>
+        <div class="tags"><span class="tag">3D</span><span class="tag">Runner</span><span class="tag">Boss fights</span><span class="tag">Keyboard or swipe</span></div>
+        <span class="play">Play <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+      </div>
+    </a>
+
     <a class="game hardwood" href="games/hardwood/" aria-label="Play Hardwood 3v3">
       <div class="art" aria-hidden="true">
         <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">

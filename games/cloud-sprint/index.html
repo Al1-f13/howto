@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Cloud Sprint</title>
+<meta name="description" content="Cloud Sprint: a 3D endless runner across the clouds. Five lanes, cloud gaps, and sky bosses every 2000 points.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap">
+<style>
+/* Full-bleed 3D canvas; HUD overlay (score top-right, boss bar top-centre, hints centre); one centred card per screen. */
+:root{
+  --bg:#07090f; --ink:#f6f8ff; --dim:#b3bdd8; --accent:#ffb938;
+  --panel:rgba(10,14,30,.5); --line:rgba(255,255,255,.16);
+  --low:#ffb21e; --high:#3cc8ff; --full:#b06bff; --danger:#ff4d4d;
+  --display:"Sora","Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);overflow:hidden;
+  -webkit-font-smoothing:antialiased;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#app{position:fixed;inset:0;overflow:hidden}
+#game{display:block;width:100%;height:100%;outline:none}
+#vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(130% 95% at 50% 42%,transparent 58%,rgba(6,10,28,.38) 100%)}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+
+#hud{position:absolute;inset:0;pointer-events:none}
+.pill{pointer-events:auto;display:inline-flex;align-items:center;gap:6px;font:600 13px/1 var(--body);color:var(--ink);text-decoration:none;
+  background:rgba(10,14,30,.55);border:1px solid var(--line);border-radius:99px;padding:9px 14px;cursor:pointer;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:.82;transition:opacity .2s,transform .2s}
+.pill:hover{opacity:1;transform:translateY(-1px)}
+.back{position:absolute;z-index:20;top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left))}
+#icons{position:absolute;top:max(14px,env(safe-area-inset-top));left:calc(max(14px,env(safe-area-inset-left)) + 112px);display:flex;gap:8px}
+.tag{font:700 11px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;padding:8px 11px;border-radius:99px;
+  background:rgba(10,14,30,.55);border:1px solid var(--line);color:var(--dim);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.tag.shield{color:#9ff3ff;border-color:rgba(127,233,255,.5);box-shadow:0 0 14px rgba(127,233,255,.35)}
+
+.scorebox{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));text-align:right}
+.scorebox .lbl{font:700 11px/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.75);text-shadow:0 1px 6px rgba(0,20,60,.5)}
+#score{font-family:var(--display);font-weight:800;font-size:46px;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums;
+  text-shadow:0 3px 18px rgba(0,20,60,.45)}
+.scorebox .best{font:600 13px/1.2 var(--body);color:rgba(255,255,255,.8);text-shadow:0 1px 6px rgba(0,20,60,.5)}
+.scorebox .best b{color:var(--accent);font-variant-numeric:tabular-nums}
+
+#bossbar{position:absolute;top:max(16px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(460px,52vw);
+  background:rgba(14,8,24,.6);border:1px solid rgba(255,120,120,.35);border-radius:14px;padding:9px 14px 11px;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 10px 30px -10px rgba(0,0,0,.6)}
+#bossbar .row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px}
+#bossName{font:800 15px/1 var(--display);letter-spacing:.12em;color:#ffd2d2}
+#bossTime{font:700 12px/1 var(--body);letter-spacing:.1em;color:var(--accent);font-variant-numeric:tabular-nums}
+#bossbar .track{height:9px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+#bossFill{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:left center;border-radius:99px;background:linear-gradient(90deg,#ffcf5c,#ff7a45 60%,#ff4f7a)}
+
+#banner{position:absolute;top:26%;left:0;right:0;text-align:center;opacity:0;transform:scale(.88);transition:opacity .25s,transform .25s}
+#banner.show{opacity:1;transform:none}
+#banner .top{font:800 clamp(42px,8vw,92px)/1 var(--display);letter-spacing:.06em;text-shadow:0 6px 30px rgba(0,0,0,.35)}
+#banner .sub{margin-top:10px;font:800 clamp(16px,2.4vw,24px)/1.2 var(--display);letter-spacing:.14em;text-shadow:0 2px 14px rgba(0,0,0,.5)}
+#banner.warn .top{color:#ff4d4d;animation:throb .42s ease-in-out infinite alternate}
+#banner.warn .sub{color:#fff;background:rgba(160,10,20,.6);display:inline-block;padding:8px 16px;border-radius:8px;border:1px solid rgba(255,120,120,.6)}
+#banner.good .top{background:linear-gradient(100deg,#ffcf5c,#ff7a45 60%,#ff4f7a);-webkit-background-clip:text;background-clip:text;color:transparent}
+#banner.good .sub{color:var(--accent)}
+@keyframes throb{from{transform:scale(1);opacity:.85}to{transform:scale(1.06);opacity:1}}
+
+#hint{position:absolute;top:60%;left:0;right:0;text-align:center;font:800 clamp(28px,4.6vw,48px)/1 var(--display);letter-spacing:.08em;
+  opacity:0;transform:translateY(8px);transition:opacity .12s,transform .12s;
+  text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 18px rgba(0,0,0,.55);-webkit-text-stroke:1.5px rgba(10,10,25,.55)}
+#hint.show{opacity:1;transform:none}
+#hint.jump{color:var(--low)} #hint.roll{color:var(--high)} #hint.move{color:var(--danger)} #hint.gust{color:#c9f6ff}
+
+#popup{position:absolute;left:50%;top:44%;transform:translate(-50%,0);font:800 26px/1 var(--display);color:var(--accent);opacity:0;
+  text-shadow:0 2px 12px rgba(0,0,0,.4);transition:opacity .2s,transform .6s}
+#popup.show{opacity:1;transform:translate(-50%,-26px)}
+
+#keys{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);white-space:nowrap;
+  font:500 12px/1 var(--body);color:rgba(255,255,255,.78);background:rgba(10,14,30,.38);border:1px solid rgba(255,255,255,.1);
+  padding:8px 14px;border-radius:99px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+kbd{font:700 11px/1 var(--body);padding:3px 6px;border-radius:5px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.18)}
+
+.screen{position:absolute;inset:0;display:flex;align-items:center;align-items:safe center;justify-content:center;padding:20px;overflow:auto;
+  background:radial-gradient(90% 80% at 50% 50%,rgba(6,10,30,.18),rgba(6,10,30,.55))}
+.card{width:min(560px,100%);text-align:center;background:rgba(10,14,32,.62);border:1px solid var(--line);border-radius:22px;
+  padding:30px 30px 26px;-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);
+  box-shadow:0 30px 70px -24px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.1)}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font:700 12px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+.card h1{font:800 clamp(44px,9vw,76px)/1 var(--display);letter-spacing:-.035em;margin:12px 0 6px;
+  background:linear-gradient(180deg,#fff 35%,#bfe6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card h1 span{background:linear-gradient(100deg,#ffcf5c,#ff7a45 60%,#ff4f7a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card h2{font:800 clamp(30px,6vw,46px)/1.05 var(--display);letter-spacing:-.02em;margin:10px 0 4px}
+.tagline{color:var(--dim);margin:0 0 18px;font-size:15px}
+.how{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left;margin:0 0 18px}
+.how div{display:flex;align-items:center;gap:10px;font-size:13.5px;color:#dfe6ff;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);
+  border-radius:12px;padding:9px 11px;line-height:1.3}
+.how .wide{grid-column:1/-1}
+.sw{flex:none;width:14px;height:14px;border-radius:4px}
+.sw.low{background:var(--low);box-shadow:0 0 10px var(--low)} .sw.high{background:var(--high);box-shadow:0 0 10px var(--high)}
+.sw.full{background:var(--full);box-shadow:0 0 10px var(--full)} .sw.gap{background:linear-gradient(90deg,#fff 40%,transparent 40% 60%,#fff 60%)}
+.sw.boss{background:var(--danger);box-shadow:0 0 10px var(--danger)} .sw.sun{background:#ffd23a;border-radius:50%;box-shadow:0 0 10px #ffd23a}
+.cta{font:800 17px/1 var(--display);letter-spacing:.04em;color:#fff;animation:blink 1.1s ease-in-out infinite alternate}
+@keyframes blink{from{opacity:.55}to{opacity:1}}
+.small{margin-top:12px;color:var(--dim);font-size:13px}
+.small b{color:var(--accent)}
+.big{font:800 64px/1 var(--display);letter-spacing:-.03em;margin:8px 0 2px;font-variant-numeric:tabular-nums}
+#newBest{display:inline-block;margin:6px 0 4px;font:800 14px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:#1a1200;
+  background:linear-gradient(100deg,#ffcf5c,#ff7a45);padding:8px 14px;border-radius:99px;box-shadow:0 0 24px rgba(255,185,56,.6);animation:throb .5s ease-in-out infinite alternate}
+.reason{color:var(--dim);margin:0 0 6px}
+.btn{pointer-events:auto;margin-top:16px;font:700 15px/1 var(--display);letter-spacing:.03em;color:#1a1200;background:linear-gradient(100deg,#ffcf5c,#ff9a45);
+  border:0;border-radius:99px;padding:13px 24px;cursor:pointer;box-shadow:0 10px 24px -8px rgba(255,150,60,.7)}
+.btn:hover{filter:brightness(1.08)}
+#err{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:#ff9a9a;font-size:16px;background:var(--bg)}
+@media (max-width:640px){
+  #keys{display:none}
+  #score{font-size:36px}
+  .how{grid-template-columns:1fr}
+  #icons{top:58px;left:14px}
+  #bossbar{top:auto;bottom:max(16px,env(safe-area-inset-bottom));width:min(420px,88vw)}
+}
+@media (max-width:1000px){ #icons{top:58px;left:max(14px,env(safe-area-inset-left))} }
+@media (max-height:520px){
+  .card{padding:16px 20px} .card h1{font-size:40px;margin:4px 0} .card h2{font-size:28px;margin:4px 0} .tagline{display:none}
+  .how{grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px} .how div{padding:6px 8px;font-size:12px}
+  .big{font-size:44px} .btn{margin-top:10px;padding:10px 20px} .small{margin-top:8px}
+}
+@media (hover:none){ #keys{display:none} }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="game" tabindex="-1" aria-label="Cloud Sprint game"></canvas>
+  <div id="vignette"></div>
+  <div id="flash"></div>
+
+  <div id="hud">
+    <a class="pill back" href="../../">&larr; Arcade</a>
+    <div id="icons">
+      <span class="tag" id="muteIco" hidden>Muted</span>
+      <span class="tag shield" id="shieldIco" hidden>Shield</span>
+    </div>
+    <div class="scorebox">
+      <div class="lbl">Score</div>
+      <div id="score">0</div>
+      <div class="best">Best <b id="best">0</b></div>
+    </div>
+    <div id="bossbar" hidden>
+      <div class="row"><span id="bossName">BOSS</span><span id="bossTime">SURVIVE</span></div>
+      <div class="track"><i id="bossFill"></i></div>
+    </div>
+    <div id="banner"><div class="top" id="bannerTop"></div><div class="sub" id="bannerSub"></div></div>
+    <div id="hint"></div>
+    <div id="popup"></div>
+    <div id="keys"><kbd>&larr;</kbd> <kbd>&rarr;</kbd> move &nbsp; <kbd>&uarr;</kbd> jump &nbsp; <kbd>&darr;</kbd> roll &nbsp; <kbd>P</kbd> pause &nbsp; <kbd>M</kbd> mute</div>
+  </div>
+
+  <div id="title" class="screen">
+    <div class="card">
+      <div class="eyebrow">Arcade &middot; Endless runner</div>
+      <h1>Cloud <span>Sprint</span></h1>
+      <p class="tagline">Run the sky. Mind the gaps. Outlast the storm.</p>
+      <div class="how">
+        <div><span class="sw sun"></span><span><b>&larr; &rarr;</b> switch between 5 lanes</span></div>
+        <div><span class="sw gap"></span><span>Clouds end &mdash; sidestep before the gap</span></div>
+        <div><span class="sw low"></span><span><b>&uarr;</b> jump the amber barriers</span></div>
+        <div><span class="sw high"></span><span><b>&darr;</b> roll under the blue ones</span></div>
+        <div><span class="sw full"></span><span>Purple towers: go around</span></div>
+        <div><span class="sw boss"></span><span>Every 2000: survive a boss</span></div>
+        <div class="wide"><span class="sw sun"></span><span>Grab golden sun-drops (+10). Swipe on phones. <b>P</b> pause, <b>M</b> mute.</span></div>
+      </div>
+      <div class="cta">Press Space or tap to start</div>
+      <div class="small">Best: <b id="titleBest">0</b></div>
+    </div>
+  </div>
+
+  <div id="pause" class="screen" hidden>
+    <div class="card">
+      <div class="eyebrow">Paused</div>
+      <h2>Catch your breath</h2>
+      <p class="tagline">P or Esc to keep running &middot; M to mute</p>
+      <button class="btn" id="resumeBtn" type="button">Resume</button>
+    </div>
+  </div>
+
+  <div id="over" class="screen" hidden>
+    <div class="card">
+      <div class="eyebrow">Run over</div>
+      <h2 id="overTitle">Lost in the clouds</h2>
+      <p class="reason" id="overReason"></p>
+      <div class="big" id="overScore">0</div>
+      <div id="newBest" hidden>New best!</div>
+      <div class="small">Best: <b id="overBest">0</b></div>
+      <button class="btn" id="againBtn" type="button">Run again</button>
+      <div class="small">Space / Enter to run again</div>
+    </div>
+  </div>
+
+  <div id="err" hidden></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
